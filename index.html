@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <link rel="stylesheet" href="style.css">
+    <head>
+        <head>
+    <link rel="stylesheet" href="style.css">
+    <head>
+    <!-- 1. Primero cargamos el gestor -->
+    <script src="mii/baseDataMii/NetworkManager.js"></script> 
+    <script src="sessionManager.js"></script>
+<script src="NetworkManager.js"></script>
+<script>
+    
+    document.addEventListener('DOMContentLoaded', () => {
+        initPortal();
+    });
+</script>
+    <!-- 2. Después cargamos el manager que depende del primero -->
+    <script src="mii/baseDataMii/sessionManager.js"></script>
+</head>
+</head>
+</head>
+    <style>
+        body {
+            margin: 0;
+            padding: 50px;
+            min-height: 100vh;
+            background-image: url('background.png');
+            background-repeat: no-repeat;
+            background-position: center;
+            background-attachment: fixed;
+            background-size: 110% auto;
+            font-family: 'MiiverseFont', sans-serif;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                background-size: auto 110%;
+            }
+        }
+
+        .card, .card-standard, .card-user {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 170px;   
+            height: 150px;   
+            background-color: #ffffff;
+            border-radius: 0;
+            cursor: pointer;
+            margin-bottom: 0;
+            box-shadow: 0 10px 20px rgb(201, 201, 201);
+        }
+
+        .card-title-user {
+            font-size: 20px;
+            font-weight: 600;
+            margin-top: 85px;
+            color: #555555; 
+            text-align: center;
+            transition: color 0.2s ease;
+            font-family: 'MiiverseFont', sans-serif;
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-family: "MiiverseFont", sans-serif;
+        }
+
+        .card.selected,
+        .card.selected .card-title,
+        .selected .card-title-user {
+            color:#0084ff;
+        }
+
+        @font-face {
+            font-family: "MiiverseIcons"; 
+            src: url("font/MiiverseSymbols-Regular.ttf") format("truetype");
+            font-weight: normal;
+            font-style: normal;
+        }
+        @font-face {
+            font-family: "MiiverseFont"; 
+            src: url("font/nintendoNTLG-DB001.ttf") format("truetype");
+            font-weight: normal;
+            font-style: normal;
+        }
+
+        .favorite-button {
+            position: absolute;
+            top: 140px;      
+            right: 40px;   
+            width: 420px;
+            height: 100px;
+            background-color: #ffffff;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            padding-left: 20px;
+            box-shadow: 0 8px 18px rgba(0,0,0,0.25);
+            cursor: pointer;
+        }
+
+        .card-icons {
+            font-family: "MiiverseIcons";
+            font-size: 65px; 
+            color: #c4c2c2ff;
+            margin-left: 10px;
+            transition: color 0.2s ease;
+            margin-top: 10px;
+        }
+
+        .linea-degradada h1 {
+            color: white;
+            margin: 0;
+            font-size: 24px;    
+            text-transform: uppercase; 
+        }
+
+        .contenedor-seccion-roja {
+            background-color: #ffffff;
+            border: 1px solid #dcdcdc;
+            border-radius: 12px;
+            padding: 0 !important;   
+            overflow: hidden;        
+            margin-top: 25px;
+            width: 100%;
+            box-sizing: border-box;
+            box-shadow: 0 10px 20px rgb(201, 201, 201);
+        }
+
+        .barra-roja-interna {
+            width: 100%;
+            height: 62px;
+            background: linear-gradient(to right, #ff4d4d, #990000);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .barra-roja-interna h1 {
+            color: white !important;
+            margin: 0 !important;
+            font-size: 24px;
+            text-transform: uppercase;
+            font-family: "MiiverseFont", sans-serif;
+            font-weight: bold;
+        }
+
+        .lista-comunidades-pura {
+            display: flex;
+            flex-direction: column;
+            width: 90%;                                     
+            margin-left: 155px;              
+            margin-top: 35px;
+            font-family: "MiiverseFont", sans-serif;
+        }
+
+        /* --- CSS BLINDADO --- */
+        #global-menu .card .symbol, 
+        #global-menu .card .label, 
+        #global-menu .card .icons, 
+        #global-menu .card .name {
+            color: #c4c2c2 !important;
+        }
+
+        #global-menu .card.selected .symbol, 
+        #global-menu .card.selected .label, 
+        #global-menu .card.selected .icons, 
+        #global-menu .card.selected .name {
+            color: #5683ff !important;
+        }
+
+        #global-menu a { 
+            text-decoration: none !important; 
+            color: inherit !important; 
+        }
+        /* -------------------- */
+    </style>
+</head>
+<body style="background-image: url(background.png);">
+
+<!-- SIDEBAR MENU GLOBAL -->
+<menu id="global-menu" style="position: fixed; z-index: 10; padding: 0; margin: 0; list-style: none;">
+    <li id="global-menu-mymenu" class="card card-standard" style="position: fixed; border-top-right-radius: 80px; top: -30px; left: 2px; width: 165px; height: 170px; margin: 0;">
+        <a href="javascript:void(0);" onclick="conmutarPortal(5, 'global-menu-mymenu')" style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; text-decoration: none; padding: 0;">
+            <div class="mii-icon" style="width: 64px; height: 64px; background-color: #e1e1e1; border-radius: 12px; border: 1px solid #cbd5e1; box-shadow: inset 0 2px 4px rgba(0,0,0,0.05); overflow: hidden; display: flex; align-items: center; justify-content: center; margin-top: 20px;">
+                <img id="user-sidebar-avatar" src="img/games/Dummy_mii_user.png" style="width: 110%; height: 110%; object-fit: cover;" onerror="this.src='img/games/Dummy_mii_user.png';">
+            </div>
+            <span id="user-sidebar-name" class="label" style="font-family: 'MiiverseFont', sans-serif !important; font-size: 20px !important; font-weight: 600 !important;  !important; text-align: center; margin-top: 8px !important; display: block;">user page</span>
+        </a>
+    </li>
+
+    <li id="global-menu-feed" class="card card-standard" style="position: fixed; top: 120px; left: 2px; width: 165px; height: 130px; margin: 0;">
+        <!-- Botón de Networks pasa el 4 y su propio ID -->
+        <a href="javascript:void(0);" onclick="conmutarPortal(4, 'global-menu-feed')" style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; text-decoration: none; padding: 0;">
+            <span class="icons" style="font-family: 'MiiverseIcons' !important; font-size: 65px !important; line-height: 1; display: block; margin-top: -15px;">1</span>
+            <span class="name" style="font-family: 'MiiverseFont', sans-serif !important; font-size: 20px !important; font-weight: 600 !important; text-align: center; margin-top: 5px; display: block;">Networks</span>
+        </a>
+    </li>
+
+    <li id="global-menu-community" class="card card-standard selected" style="position: fixed; top: 240px; left: -12px; width: 179px; height: 140px; margin: 0;">
+        <!-- Botón About Me pasa el 0 y su propio ID -->
+        <a href="javascript:void(0);" onclick="conmutarPortal(0, 'global-menu-community')" style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; text-decoration: none; padding: 0;">
+            <span class="symbol" style="font-family: 'MiiverseIcons' !important; font-size: 65px !important; line-height: 1; display: block; margin-top: -20px; margin-left: 20px;">a</span>
+            <span class="label" style="font-family: 'MiiverseFont', sans-serif !important; font-size: 20px !important; font-weight: 600 !important; text-align: center; margin-top: 5px; display: block;">about me</span>
+        </a>
+    </li>
+
+    <li id="global-menu-message" class="card card-standard" style="position: fixed; top: 380px; left: -12px; width: 179px; height: 139px; margin: 0;" onclick="conmutarPortal(6, 'global-menu-message')">
+    <a href="#" style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; text-decoration: none; padding: 0;">
+        <span class="symbol" style="font-family: 'MiiverseIcons' !important; font-size: 65px !important; line-height: 1; display: block; margin-top: -15px;">m</span>
+        <span class="label" style="font-family: 'MiiverseFont', sans-serif !important; font-size: 20px !important; font-weight: 600 !important; text-align: center; margin-top: 5px; display: block;">messages</span>
+    </a>
+</li>
+
+    <li id="boton-navegacion-miiverse" class="card card-exit" style="position: fixed; top: 521px; left: -5px; width: 174px; height: 150px; border-bottom-right-radius: 105px; margin: 0; background: #3d3d3d !important; box-shadow: 0 12px 25px rgba(163, 161, 161, 0.5) !important; border: none !important;" onclick="manejadorNavegacionFija();">
+        <a href="#" role="button" style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; text-decoration: none; padding: 0;">
+            <span id="nav-icono-wiiu" class="" img src="img/closeX.png" style="color: #777; margin-top: 0px; font-size: 24px; font-weight: bold; display: block;"></span>
+            <span id="nav-texto-wiiu" class="" style="font-family: 'MiiverseFont', sans-serif !important; font-size: 20px !important; font-weight: 600 !important; color: #ccc !important; text-align: center; margin-top: -20px !important; display: block;">Close</span>
+        </a>
+    </li>
+</menu>
+
+
+<!-- ================= VISTA DE INICIO: PERFIL PRINCIPAL ================= -->
+<div id="vista-perfil" style="display: block;">
+    
+    <div class="linea-degradada">
+        <h1>about me</h1>
+    </div>
+
+    <div style="margin-left: 170px;">
+        <div class="miiverse-post" style="margin-top: 25px;">
+            <div class="post-header">
+                <div class="mii-avatar"></div> 
+                <div class="user-info">
+                    <span class="user-name">Makii</span>
+                    <span class="post-tag"></span>
+                </div>
+            </div>
+            <div class="post-body">
+                This is my website about myself... here you can see everything about me, my hobbies, my favorite games, and more.
+            </div>
+        </div>
+
+        <div class="contenedor-seccion-roja">
+            <div class="barra-roja-interna">
+                <h1>games and hobbies and more</h1>
+            </div>
+        </div>
+    </div> 
+
+    <!-- MENÚ PORTAL: LISTA DE COMUNIDADES -->
+    <div class="lista-comunidades-pura">
+        <!-- Botón Juegos (Envía 1 y pasa id global-menu-community) -->
+        <div class="comunidad-item-puro" onclick="conmutarPortal(1, 'global-menu-community')">
+            <div class="comunidad-icono-puro" style="background-image: url('img/games/mk8.png');"></div>
+            <span class="comunidad-titulo-puro">My Favorite Games</span>
+        </div>
+
+        <!-- Botón Proyectos (Envía 2 y pasa id global-menu-community) -->
+        <div class="comunidad-item-puro" onclick="conmutarPortal(2, 'global-menu-community')">
+            <div class="comunidad-icono-puro" style="background-image: url('img/games/174095.png');"></div>
+            <span class="comunidad-titulo-puro">About my projects</span>
+        </div>
+    </div>
+
+    <!-- Línea divisora -->
+    <div style="border-top: 3px dashed #cccccc; width: 90%; margin: 5px 0 5px 160px;"></div>
+
+    <!-- Botón About Me (Envía 3 y pasa id global-menu-community) -->
+    <div class="comunidad-item-puro" onclick="conmutarPortal(3, 'global-menu-community')" style="padding-left: 165px;">
+        <div class="comunidad-icono-puro" style="background-image: url('img/games/wii-u-logo-png_seeklogo-312570.png');"></div>
+        <span class="comunidad-titulo-puro">about me</span>
+    </div>
+    
+    
+   <div class="comunidad-item-puro boton-derecha" onclick="conmutarPortal(7, 'global-menu-community')">
+    <div class="comunidad-item-puro" 
+     onclick="conmutarPortal(7, 'global-menu-community')" 
+     style="margin-left: 40px;">
+    <div class="comunidad-icono-puro" style="background-image: url('mii/miiOwner.png');"></div>
+    <span class="comunidad-titulo-puro">¿Qué pasará?</span>
+</div>
+</div>
+     
+</div>
+
+</div>
+    
+      
+</div>
+
+
+
+<!-- ================= SECCIÓN 1: VISTA JUEGOS FAVORITOS ================= -->
+<div id="vista-juegos" style="display: none;">
+    <div class="linea-degradada" style="margin-top: -50px; background: linear-gradient(to right, #00bfff, #005580);">
+        <h1>My Favorite Games</h1>
+    </div>
+    <div style="position: relative; width: 95.90%; margin-left: 105px; margin-top: 0px;">
+        <img src="img/games/zlCfzR3i9aY3AJxL6J.png" style="width: 100%; height: 200px; object-fit: cover; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); display: block;">
+        <div style="position: absolute; bottom: -30px; right: 0%; width: 100%; height: 90px; background-color: rgb(255, 255, 255); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border-radius: 14px; border: 1px solid rgba(0, 0, 0, 0.12); box-shadow: 0 6px 16px rgba(0,0,0,0.12); display: flex; align-items: center; padding: 0 20px; box-sizing: border-box; font-family: 'MiiverseFont', sans-serif; z-index: 5;">
+            <div style="width: 72px; height: 72px; background-image: url('img/games/mk8.png'); background-size: cover; background-position: center; border-radius: 14px; border: 2px solid #ffffff; flex-shrink: 0; box-shadow: 0 4px 8px rgba(0,0,0,0.15); margin-top: -35px; z-index: 6;"></div>
+            <div style="margin-left: 18px; display: flex; flex-direction: column; gap: 1px; flex-grow: 1;">
+                <span style="font-size: 21px; font-weight: bold; color: #1f2937;">My Favorite Games</span>
+                <span style="font-size: 13px; color: #555555; line-height: 1.3; max-width: 80%;">Welcome to my favorite games section!</span>
+            </div>
+        </div>
+    </div>
+
+    <div style="height: 60px;"></div>
+
+    <!-- POST MARIO KART 8 -->
+    <div style="display: flex; align-items: flex-start; width: 90.90%; margin-left: 125px; margin-top: 20px; font-family: 'MiiverseFont', sans-serif;">
+        <div style="width: 72px; height: 72px; background-image: url('mii/miiOwner.png'); background-size: cover; background-position: center; background-color: #ffffff; border-radius: 14px; border: 1px solid #cbd5e1; box-shadow: 0 4px 10px rgba(0,0,0,0.06); flex-shrink: 0; position: relative;"></div>
+        <div style="width: 0; height: 0; border-top: 10px solid transparent; border-bottom: 10px solid transparent; border-right: 12px solid #ffffff; margin-top: 26px; margin-left: 8px; filter: drop-shadow(-1px 2px 1px rgba(0,0,0,0.04)); z-index: 2;"></div>
+        <div style="flex-grow: 1; background-color: #ffffff; border: 1px solid #dcdcdc; border-radius: 16px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05); display: flex; flex-direction: column; overflow: hidden; margin-left: -1px;">
+            <div style="background-color: #f7f9fa; padding: 8px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #edf2f7;">
+                <span style="font-weight: bold; color: #4a5568; font-size: 14px;">Mario Kart 8</span>
+                <span style="color: #a0aec0; font-size: 12px;">23/06/2026</span>
+            </div>
+            <div style="padding: 18px 20px; min-height: 80px;">
+                <img src="img/games/mk8.png" style="width: 36px; height: 36px; float: left; margin-right: 12px; border-radius: 6px; border: 1px solid #e2e8f0;">
+                <p style="margin: 0; color: #2d3748; font-size: 15px; line-height: 1.5; font-family: 'MiiverseFont', sans-serif;">
+                   My Favorite Game Even its Mario Kart 8 since I was a kid I loved this game and I still love it, I have played it for many years and I will continue to play it for many more years... maybe can play Mario Kart World in the future.. since 2015 i had the opportunity to play this game (kiosk version) then i was able to play in 2016.. i think... this game was part of my life and... with this game i was able to get new friends.. I had moments that were very happy.. moments where I got frustrated because someone beat me... but overall (for me) this mostly gives me the idea that this game will continue being a game that marked a lot of my childhood... I met a lot of people with whom I managed to make a lot of connections.. around 2018-2019...
+                </p>
+            </div>
+            <div style="background-color: #f7f9fa; padding: 8px 16px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #edf2f7;">
+                <button style="background: linear-gradient(to bottom, #f1f1f1, #f1f3f5); border: 1px solid #cbd5e1; border-radius: 20px; padding: 6px 16px; font-size: 14px; color: #4a5568; cursor: pointer; font-weight: bold; display: flex; align-items: center; gap: 6px; font-family: 'MiiverseFont', sans-serif;">
+                    <span style="font-family: 'MiiverseIcons'; font-size: 20px; color: #7e7e7e; font-weight: normal; line-height: 1;">E</span> Yeah!
+                </button>
+                <div style="display: flex; gap: 14px; color: #718096; font-size: 13px;"><span> 0</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- POST FORTNITE -->
+    <div style="display: flex; align-items: flex-start; width: 90.90%; margin-left: 125px; font-family: 'MiiverseFont', sans-serif; margin-top: 30px;">
+        <div style="width: 72px; height: 72px; background-image: url('mii/miiOwner.png'); background-size: cover; background-position: center; background-color: #ffffff; border-radius: 14px; border: 1px solid #cbd5e1; box-shadow: 0 4px 10px rgba(0,0,0,0.06); flex-shrink: 0; position: relative;"></div>
+        <div style="width: 0; height: 0; border-top: 10px solid transparent; border-bottom: 10px solid transparent; border-right: 12px solid #ffffff; margin-top: 26px; margin-left: 8px; filter: drop-shadow(-1px 2px 1px rgba(0,0,0,0.04)); z-index: 2;"></div>
+        <div style="flex-grow: 1; background-color: #ffffff; border: 1px solid #dcdcdc; border-radius: 16px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05); display: flex; flex-direction: column; overflow: hidden; margin-left: -1px;">
+            <div style="background-color: #f7f9fa; padding: 8px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #edf2f7;">
+                <span style="font-weight: bold; color: #4a5568; font-size: 14px;">Fortnite</span>
+                <span style="color: #a0aec0; font-size: 12px;">23/06/2026</span>
+            </div>
+            <div style="padding: 18px 20px; min-height: 80px;">
+                <img src="img/games/FortniteLogo.png" style="width: 36px; height: 36px; float: left; margin-right: 12px; border-radius: 6px; border: 1px solid #e2e8f0;">
+                <p style="margin: 0; color: #2d3748; font-size: 15px; line-height: 1.5; font-family: 'MiiverseFont', sans-serif;">
+                    Fortnite is a game that i play almost everytime and im very active in this game.. if you want to play with me... You can see me My Epic Games ID in "Networks" feel free to add me and we can play together.
+                </p>
+            </div>
+            <div style="background-color: #f7f9fa; padding: 8px 16px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #edf2f7;">
+                <button style="background: linear-gradient(to bottom, #f1f1f1, #f1f3f5); border: 1px solid #cbd5e1; border-radius: 20px; padding: 6px 16px; font-size: 14px; color: #4a5568; cursor: pointer; font-weight: bold; display: flex; align-items: center; gap: 6px; font-family: 'MiiverseFont', sans-serif;">
+                    <span style="font-family: 'MiiverseIcons'; font-size: 20px; color: #7e7e7e; font-weight: normal; line-height: 1;">E</span> Yeah!
+                </button>
+                <div style="display: flex; gap: 14px; color: #718096; font-size: 13px;"><span> 0</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- POST ROBLOX -->
+    <div style="display: flex; align-items: flex-start; width: 90.90%; margin-left: 125px; font-family: 'MiiverseFont', sans-serif; margin-top: 30px;">
+        <div style="width: 72px; height: 72px; background-image: url('mii/miiOwner.png'); background-size: cover; background-position: center; background-color: #ffffff; border-radius: 14px; border: 1px solid #cbd5e1; box-shadow: 0 4px 10px rgba(0,0,0,0.06); flex-shrink: 0; position: relative;"></div>
+        <div style="width: 0; height: 0; border-top: 10px solid transparent; border-bottom: 10px solid transparent; border-right: 12px solid #ffffff; margin-top: 26px; margin-left: 8px; filter: drop-shadow(-1px 2px 1px rgba(0,0,0,0.04)); z-index: 2;"></div>
+        <div style="flex-grow: 1; background-color: #ffffff; border: 1px solid #dcdcdc; border-radius: 16px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05); display: flex; flex-direction: column; overflow: hidden; margin-left: -1px;">
+            <div style="background-color: #f7f9fa; padding: 8px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #edf2f7;">
+                <span style="font-weight: bold; color: #4a5568; font-size: 14px;">Roblox</span>
+                <span style="color: #a0aec0; font-size: 12px;">23/06/2026</span>
+            </div>
+            <div style="padding: 18px 20px; min-height: 80px;">
+                <img src="img/games/RobloxGame.png" style="width: 36px; height: 36px; float: left; margin-right: 12px; border-radius: 6px; border: 1px solid #e2e8f0;">
+                <p style="margin: 0; color: #2d3748; font-size: 15px; line-height: 1.5; font-family: 'MiiverseFont', sans-serif;">
+                    dragon ball rage (ROBLOX) is a fight game RPG with dragon ball z theme but im so obsesioned with it, i play this game almost everytime and im very active in this game.. im zenkai50 and i like wait for PvP..  if you want to play with me... You can see me My Roblox ID in "Networks" feel free to add me and we can play together!... even also play prision life.
+                </p>
+            </div>
+            <div style="background-color: #f7f9fa; padding: 8px 16px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #edf2f7;">
+                <button style="background: linear-gradient(to bottom, #f1f1f1, #f1f3f5); border: 1px solid #cbd5e1; border-radius: 20px; padding: 6px 16px; font-size: 14px; color: #4a5568; cursor: pointer; font-weight: bold; display: flex; align-items: center; gap: 6px; font-family: 'MiiverseFont', sans-serif;">
+                    <span style="font-family: 'MiiverseIcons'; font-size: 20px; color: #7e7e7e; font-weight: normal; line-height: 1;">E</span> Yeah!
+                </button>
+                <div style="display: flex; gap: 14px; color: #718096; font-size: 13px;"><span> 0</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- EXTRA IMG POST -->
+    <div style="display: flex; align-items: flex-start; width: 50.90%; margin-left: 125px; margin-top: 20px; font-family: 'MiiverseFont', sans-serif;">
+        <div style="width: 72px; height: 72px; background-image: url('mii/miiOwner.png'); background-size: cover; border-radius: 14px; border: 1px solid #cbd5e1; flex-shrink: 0;"></div>
+        <div style="width: 0; height: 0; border-top: 10px solid transparent; border-bottom: 10px solid transparent; border-right: 12px solid #ffffff; margin-top: 26px; margin-left: 8px; z-index: 2;"></div>
+        <div style="flex-grow: 1; background-color: #ffffff; border: 1px solid #dcdcdc; border-radius: 16px; padding: 16px; margin-left: -1px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                <span style="font-weight: bold; color: #4a5568;">Makii</span>
+                <span style="color: #a0aec0; font-size: 13px;">1/1/1969</span>
+            </div>
+            <p style="margin: 0 0 12px 0; color: #2d3748;">¡why...!</p>
+            <img src="portal/post/miiversePost.png" style="width: 80%; border-radius: 8px; border: 1px solid #e2e8f0; display: block; margin-bottom: 12px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #edf2f7; padding-top: 8px;">
+                <button style="background: #f1f1f1; border: 1px solid #ccc; border-radius: 20px; padding: 4px 12px; cursor: pointer;">
+                    <span style="font-family: 'MiiverseIcons';">E</span> Yeah!
+                </button>
+                <span style="color: #a0aec0; font-size: 13px;"></span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="vista-messages" style="display: none; position: relative; z-index: 1;">
+    
+    <!-- Barra superior verde Miiverse -->
+    <div class="linea-degradada" style="margin-top: -50px; background: linear-gradient(to right, #da03da, #ff00d4); padding: 15px;">
+        <h1 style="color: white; margin: 0; font-size: 24px; font-family: 'MiiverseFont', sans-serif;">Messages</h1>
+    </div>
+
+    <!-- Contenedor principal -->
+    <div style="width: 78%; margin-left: 170px; margin-top: 50px; font-family: 'MiiverseFont', sans-serif;">
+        
+        <!-- Tarjeta estilo Error 500 -->
+        <div style="background: #ffffff; border-radius: 12px; border: 1px solid #dcdcdc; box-shadow: 0 4px 12px rgba(0,0,0,0.1); padding: 30px;">
+            
+            <!-- Encabezado Gris -->
+            <div style="background: #8e8e8e; color: white; padding: 15px 20px; border-radius: 8px; font-size: 24px; font-weight: bold; margin-bottom: 25px;">
+                Messages
+            </div>
+
+            <!-- Contenido con imagen a la derecha -->
+            <div style="display: flex; align-items: flex-start; justify-content: space-between;">
+                
+                <!-- Texto alineado a la izquierda -->
+                <div style="flex: 1; color: #333; font-size: 18px; line-height: 1.5;">
+                    <p style="margin-bottom: 15px;">No messages to display.</p>
+                    <p style="margin-bottom: 25px;">Your inbox is currently empty.</p>
+                    
+                    <button onclick="conmutarPortal(0, 'global-menu-community')" 
+                            style="padding: 10px 25px; border-radius: 5px; border: none; background: #8e8e8e; color: white; font-family: 'MiiverseFont', sans-serif; font-size: 16px; cursor: pointer;">
+                        Back
+                    </button>
+                </div>
+
+                <!-- Imagen a la derecha -->
+                <div style="margin-left: 40px;">
+                    <img src="img/games/Dummy_mii_user.png" style="width: 150px; height: 150px; border-radius: 10px; opacity: 0.8;">
+                </div>
+            </div>
+            
+        </div>
+    </div>
+</div>
+
+<!-- ================= SECCIÓN 2: VISTA PROYECTOS ================= -->
+<div id="vista-proyectos" style="display: none;">
+    <div class="linea-degradada" style="margin-top: -50px; background: linear-gradient(to right, #ffb84d, #d68910);">
+        <h1>About my projects</h1>
+    </div>
+
+    <!-- POST PROYECTO 1 -->
+    <div style="display: flex; align-items: flex-start; width: 78%; margin-left: 170px; margin-top: 25px; font-family: 'MiiverseFont', sans-serif;">
+        <div style="width: 55px; height: 55px; background-image: url('mii/miiOwner.png'); background-size: cover; border-radius: 8px; border: 1px solid #cbd5e1; flex-shrink: 0;"></div>
+        <div style="width: 0; height: 0; border-top: 9px solid transparent; border-bottom: 9px solid transparent; border-right: 12px solid #ffffff; margin-top: 20px; margin-left: 6px; z-index: 2;"></div>
+        <div style="flex-grow: 1; background-color: #ffffff; border: 1px solid #dcdcdc; border-radius: 12px; padding: 15px; margin-left: -1px; box-shadow: 0 3px 8px rgba(0,0,0,0.08);">
+            <p style="margin: 0; color: #2d3748; font-size: 15px; line-height: 1.5;">
+                "Back in 2024, I set out on what was perhaps my most ambitious technical project: attempting to recreate the Miiverse prototype originally presented by Satoru Iwata at E3. This was an immense challenge, as I had to hunt down rare, obscure materials across the internet. I spent weeks analyzing old screenshots, using logic and deduction to try and reverse-engineer features that were never officially released and whose functionality remained a mystery.
+                <br><br>
+                I was dedicated to this for two months, working tirelessly to build a functional 'WUBH' environment that would allow others to experience this lost vision. I was only about a month and a half away from releasing the first public prototype. Unfortunately, disaster struck when my PC suffered a fatal system crash—the dreaded blue screen of death. I was forced to format my drive, losing not only the code but all the rare photographs and research materials I had gathered. The sheer exhaustion and frustration of losing two months of intense work without a proper backup was devastating. I ultimately decided to abandon the project, but the experience gave me a deep, unparalleled look into the Miiverse architecture that I'll never forget."
+            </p>
+        </div>
+    </div>
+
+    <!-- POST PROYECTO 2 -->
+    <div style="display: flex; align-items: flex-start; width: 78%; margin-left: 170px; margin-top: 25px; font-family: 'MiiverseFont', sans-serif;">
+        <div style="width: 55px; height: 55px; background-image: url('mii/miiOwner.png'); background-size: cover; border-radius: 8px; border: 1px solid #cbd5e1; flex-shrink: 0;"></div>
+        <div style="width: 0; height: 0; border-top: 9px solid transparent; border-bottom: 9px solid transparent; border-right: 12px solid #ffffff; margin-top: 20px; margin-left: 6px; z-index: 2;"></div>
+        <div style="flex-grow: 1; background-color: #ffffff; border: 1px solid #dcdcdc; border-radius: 12px; padding: 15px; margin-left: -1px; box-shadow: 0 3px 8px rgba(0,0,0,0.08);">
+            <p style="margin: 0; color: #2d3748; font-size: 15px; line-height: 1.5;">
+                My journey into modding began in 2023, and it has been a steady progression of learning and experimentation. What started as simple modifications quickly evolved into more complex and fun cosmetic projects. Over time, I managed to dominate the internal file logic of Wii U games, which allowed me to start creating much more advanced and professional-grade mods.
+                <br><br>
+                The process of understanding how these games handle assets, textures, and logic has been incredibly rewarding. Currently, I am working on a custom, comprehensive pack for Mario Kart 8 Deluxe. This project is a collection of my favorite personal mods—things that are tailored specifically to my taste and playstyle. It’s a great feeling to take a game I love and completely customize it to be 'mine.' I’m really enjoying this creative freedom, and I look forward to continuing to push what is possible within the game's engine.
+            </p>
+        </div>
+    </div>
+</div>
+
+
+<!-- ================= SECCIÓN 3: VISTA COSAS SOBRE MÍ ================= -->
+<div id="vista-sobremi" style="display: none;">
+    <div class="linea-degradada" style="margin-top: -50px; background: linear-gradient(to right, #4aeb4f, #1aa622);">
+        <h1>About Me</h1>
+    </div>
+    
+    <div style="position: relative; width: 95.90%; margin-left: 105px; margin-top: 0px;">
+        <img src="img/games/ownerBanner.png" style="width: 100%; height: 300px; object-fit: cover; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); display: block;">
+
+        <div style="position: absolute; bottom: -30px; right: 0%; width: 100%; height: 90px; background-color: rgb(255, 255, 255); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border-radius: 14px; border: 1px solid rgba(0, 0, 0, 0.12); box-shadow: 0 6px 16px rgba(0,0,0,0.12); display: flex; align-items: center; padding: 0 20px; box-sizing: border-box; font-family: 'MiiverseFont', sans-serif; z-index: 5;">
+            <div style="width: 72px; height: 72px; background-image: url('img/games/wii-u-logo-png_seeklogo-312570.png'); background-size: cover; background-position: center; border-radius: 14px; border: 2px solid #ffffff; flex-shrink: 0; box-shadow: 0 4px 8px rgba(0,0,0,0.15); margin-top: -35px; z-index: 6;"></div>
+            <div style="margin-left: 18px; display: flex; flex-direction: column; gap: 1px; flex-grow: 1;">
+                <span style="font-size: 21px; font-weight: bold; color: #1f2937;">About Me</span>
+                <span style="font-size: 13px; color: #555555; line-height: 1.3; max-width: 80%;">Welcome to my personal section!</span>
+            </div>
+        </div>
+    </div>
+
+    <div style="height: 60px;"></div>
+
+    <div style="display: flex; align-items: flex-start; width: 90.90%; margin-left: 125px; margin-top: 20px; font-family: 'MiiverseFont', sans-serif;">
+        <div style="width: 72px; height: 72px; background-image: url('mii/miiOwner.png'); background-size: cover; background-position: center; background-color: #ffffff; border-radius: 14px; border: 1px solid #cbd5e1; box-shadow: 0 4px 10px rgba(0,0,0,0.06); flex-shrink: 0; position: relative;"></div>
+        <div style="width: 0; height: 0; border-top: 10px solid transparent; border-bottom: 10px solid transparent; border-right: 12px solid #ffffff; margin-top: 26px; margin-left: 8px; filter: drop-shadow(-1px 2px 1px rgba(0,0,0,0.04)); z-index: 2;"></div>
+        <div style="flex-grow: 1; background-color: #ffffff; border: 1px solid #dcdcdc; border-radius: 16px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05); display: flex; flex-direction: column; overflow: hidden; margin-left: -1px;">
+            <div style="background-color: #f7f9fa; padding: 8px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #edf2f7;">
+                <span style="font-weight: bold; color: #4a5568; font-size: 14px;">Makii</span>
+                <span style="color: #a0aec0; font-size: 12px;">27/06/2026</span>
+            </div>
+            <div style="padding: 18px 20px; min-height: 80px;">
+                <img src="img/games/wii-u-logo-png_seeklogo-312570.png" style="width: 36px; height: 36px; float: left; margin-right: 12px; border-radius: 6px; border: 1px solid #e2e8f0;">
+                <p style="margin: 0; color: #2d3748; font-size: 15px; line-height: 1.5; font-family: 'MiiverseFont', sans-serif;">
+                    <strong>Wii U Experence</strong> It all started back in 2015 playing a kiosk version of Mario Kart 8.. Soon after, in 2016, I would get the Wii U for the first time or well.. in December 2015.. up until now, 2026.. I would have a total of 11 years of playing with the Wii U.. I started as a player.. then I became a cheater.. then I became a modder who MAYBE could have a lot of experience with the WII U to what I am now...
+                </p>
+                
+                <p style="margin: 14px 0 4px 0; font-weight: bold; color: #333;">experiences:</p>
+                <ul class="nintendo-list" style="color: #444; font-size: 14px; padding-left: 20px;">
+                    <li><strong>Mod Designer:</strong> modifying system or Wii U game files.. with a lot of experience basically I'm a modder</li>
+                    <li><strong>Wii U system recovery:</strong> I can fix a lot of brick problems, both hardware and software... that is, I can also work on technical NAND recovery and bring a Wii U back to life</li>
+                    <li><strong>Desarrollo Web:</strong> I am a web developer and I have experience with both old and modern WebKit... my biggest achievement was actually this lost prototype</li>
+                </ul>
+
+                <p style="margin: 14px 0 4px 0; font-weight: bold; color: #333;">Favorite Characters:</p>
+                <p style="margin: 0; color: #2d3748; font-size: 15px;">Meggy from smg4</p>
+                <p style="margin: 0; color: #2d3748; font-size: 15px;">Yoshi</p>
+                <p style="margin: 0; color: #2d3748; font-size: 15px;">Shantae</p>
+                <p style="margin: 0; color: #2d3748; font-size: 15px;">Marine (from Splatoon 2)</p>
+                <p style="margin: 0; color: #2d3748; font-size: 15px;">Pomni from Glitch</p>
+                <p style="margin: 0; color: #2d3748; font-size: 15px;">Rosalina and Luma</p>
+
+                <p style="margin: 14px 0 4px 0; font-weight: bold; color: #333;">interests:</p>
+                <p style="margin: 0; color: #2d3748; font-size: 15px;">Mario Kart 8, WII U, nintendo switch, kny hinokami chronicles 2 </p>
+                <p style="margin: 0; color: #2d3748; font-size: 15px;">Minecraft, Roblox, Splatoon 2, shanate, Fortnite, Dragon ball rage </p>
+                <p style="margin: 0; color: #2d3748; font-size: 15px;">super smash bros, splatoon, WiiU modding, GD Miiverse, WII U LOST MEDIA </p>
+            </div>
+            
+            <div style="background-color: #f7f9fa; padding: 8px 16px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #edf2f7;">
+                <button style="background: linear-gradient(to bottom, #f1f1f1, #f1f3f5); border: 1px solid #cbd5e1; border-radius: 20px; padding: 6px 16px; font-size: 14px; color: #4a5568; cursor: pointer; font-weight: bold; display: flex; align-items: center; gap: 6px; font-family: 'MiiverseFont', sans-serif;">
+                    <span style="font-family: 'MiiverseIcons'; font-size: 20px; color: #7e7e7e; line-height: 1;">E</span> Yeah!
+                </button>
+                <div style="display: flex; gap: 14px; color: #718096; font-size: 13px;">
+                    <span>0</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+        <div style="display: flex; align-items: flex-start; width: 78%; margin-left: 170px; margin-top: 25px; font-family: 'MiiverseFont', sans-serif;">
+        <div style="width: 55px; height: 55px; background-image: url('mii/miiOwner.png'); background-size: cover; border-radius: 8px; border: 1px solid #cbd5e1; flex-shrink: 0;"></div>
+        <div style="width: 0; height: 0; border-top: 9px solid transparent; border-bottom: 9px solid transparent; border-right: 12px solid #ffffff; margin-top: 20px; margin-left: 6px; z-index: 2;"></div>
+        <div style="flex-grow: 1; background-color: #ffffff; border: 1px solid #dcdcdc; border-radius: 12px; padding: 15px; margin-left: -1px; box-shadow: 0 3px 8px rgba(0,0,0,0.08);">
+            <p style="margin: 0; color: #2d3748; font-size: 15px; line-height: 1.5;">
+                "Back in 2024, I set out on what was perhaps my most ambitious technical project: attempting to recreate the Miiverse prototype originally presented by Satoru Iwata at E3. This was an immense challenge, as I had to hunt down rare, obscure materials across the internet. I spent weeks analyzing old screenshots, using logic and deduction to try and reverse-engineer features that were never officially released and whose functionality remained a mystery.
+                <br><br>
+                I was dedicated to this for two months, working tirelessly to build a functional 'WUBH' environment that would allow others to experience this lost vision. I was only about a month and a half away from releasing the first public prototype. Unfortunately, disaster struck when my PC suffered a fatal system crash—the dreaded blue screen of death. I was forced to format my drive, losing not only the code but all the rare photographs and research materials I had gathered. The sheer exhaustion and frustration of losing two months of intense work without a proper backup was devastating. I ultimately decided to abandon the project, but the experience gave me a deep, unparalleled look into the Miiverse architecture that I'll never forget."
+            </p>
+        </div>
+    </div>
+
+</div>
+
+<div id="vista-quepasara" class="vista-contenido" style="display: none;">
+    <div class="miiverse-card" style="padding: 30px; background-color: #ffffff; border-radius: 10px; border: 2px solid #e6e6e6; box-shadow: 0 4px 8px rgba(0,0,0,0.05); max-width: 800px; margin: 20px auto;">
+        
+        <h2 style="color: #333333; font-family: sans-serif; border-bottom: 2px solid #f0f0f0; padding-bottom: 15px; margin-bottom: 20px; font-weight: normal;">
+            ¿Qué pasará?
+        </h2>
+
+        <div style="color: #555555; font-family: sans-serif; font-size: 16px; line-height: 1.6;">
+            <p style="margin-bottom: 15px;">
+                Honestly, my time on Wii U has me really exhausted... for more than a decade, I’ve been investing part of my life into this amazing console, to the point where I even managed to build a part of my childhood on my own with “0 help.”
+            </p>
+            
+            <p style="margin-bottom: 15px;">
+                That said, I don't think I’ll resume the "Cafeverse" project (the name of my Miiverse project) because now, my day-to-day is focused on real-life stuff... BUT this doesn’t mean I’m abandoning Wii U, it’s more that I just haven’t uploaded videos lately.
+            </p>
+            
+            <p style="margin-bottom: 0;">
+                And I have to admit, it was because the videos I planned to upload were very repetitive all over YouTube... I still would like to use the channel to post clips (funny, or weird/strange material) about Wii U or its games... just like with Switch, or rather said: <strong>-NX -cafe -CTR -RVL</strong>
+            </p>
+
+            <p style="margin-bottom: 0;">
+                If you want to talk or play with me the games I mentioned that I'm active in.. feel free to ask me.. I also forgot to mention that I'm trying to play Minecraft WiiU Legacy Edition in minigames mode with anyone... <strong></strong>
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+</div>
+
+
+ <!-- ================= SECCIÓN 5: VISTA USER PAGE ================= -->
+<div id="vista-userpage" style="display: none; position: relative; z-index: 1;">
+    
+    <!-- Barra superior verde Miiverse -->
+    <div class="linea-degradada" style="margin-top: -50px; background: linear-gradient(to right, #73e600, #4ca600); padding: 15px;">
+        <h1 style="color: white; margin: 0; font-size: 24px; font-family: 'MiiverseFont', sans-serif;">User Page</h1>
+    </div>
+
+    <!-- Contenedor principal -->
+    <div style="width: 78%; margin-left: 170px; margin-top: 50px; font-family: 'MiiverseFont', sans-serif;">
+        
+        <!-- Tarjeta estilo Error 500 -->
+        <div style="background: #ffffff00 border-radius: 12px; padding: 30px;">
+            
+            <!-- Encabezado Gris tipo tarjeta -->
+            <div style="background: #8e8e8e; color: white; padding: 15px 20px; border-radius: 8px; font-size: 24px; font-weight: bold; margin-bottom: 25px;">
+                Coming Soon
+            </div>
+
+            <!-- Contenido con imagen a la derecha -->
+            <div style="display: flex; align-items: flex-start; justify-content: space-between;">
+                
+                <!-- Texto alineado a la izquierda -->
+                <div style="flex: 1; color: #333; font-size: 18px; line-height: 1.5;">
+                    <p style="margin-bottom: 15px;">Error ode: XXXX-XXXX (Not Implemented)</p>
+                    <p style="margin-bottom: 15px;">This section is currently under development.</p>
+                    <p style="margin-bottom: 25px;">It will be implemented in a future update or maybe never bc im so lazy :))))). Try again later.</p>
+                    
+                    <button onclick="conmutarPortal(0, 'global-menu-community')" 
+                            style="padding: 10px 25px; border-radius: 5px; border: none; background: #8e8e8e; color: white; font-family: 'MiiverseFont', sans-serif; font-size: 16px; cursor: pointer;">
+                        Back
+                    </button>
+                </div>
+
+                <!-- Imagen a la derecha -->
+                <div style="margin-left: 40px;">
+                    <img src="img/games/Dummy_mii_user.png" style="width: 150px; height: 150px; border-radius: 10px; opacity: 0.8;">
+                </div>
+            </div>
+            
+        </div>
+    </div>
+</div>
+<!-- ================= SECCIÓN 4: VISTA NETWORKS ================= -->
+<div id="vista-networks" style="display: none;">
+    <div class="linea-degradada" style="margin-top: -50px; background: linear-gradient(to right, #fbff02, #ffae00);">
+        <h1>Networks</h1>
+    </div>
+    
+    <div style="width: 78%; margin-left: 170px; margin-top: 25px;">
+        <h2 style="font-family: 'MiiverseFont', sans-serif; color: #555; margin-bottom: 20px;">Mis Redes Conectadas</h2>
+<!-- Pretendo Network -->
+<div class="card card-standard" style="display: flex; flex-direction: row; align-items: center; justify-content: flex-start; padding: 15px; margin-bottom: 15px; margin-left: 170px; background: #fff; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); width: calc(100% - 190px); height: auto; cursor: default;">
+    <img src="img/icon_pretendo.png" style="width: 50px; height: 50px; border-radius: 5px; margin-right: 15px; flex-shrink: 0; object-fit: cover;">
+    <div style="text-align: left;">
+        <span style="font-family: 'MiiverseFont', sans-serif; color: #999; font-size: 14px;">Pretendo Network (PNID)</span>
+        <p style="font-family: 'MiiverseFont', sans-serif; font-weight: 600; font-size: 18px; color: #555; margin: 5px 0 0 0;">YosMakii99_PN</p>
+    </div>
+</div>
+
+<!-- Roblox Manual: Enlace SOLO en la tarjeta -->
+<div class="card card-standard" style="display: flex; flex-direction: row; align-items: center; justify-content: flex-start; padding: 15px; margin-bottom: 15px; margin-left: 170px; background: #fff; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); width: calc(100% - 190px); height: auto; cursor: default;">
+    
+    <a href="https://www.roblox.com/es/users/10030521486/profile" target="_blank" style="display: flex; flex-direction: row; align-items: center; text-decoration: none; color: inherit; width: 100%;">
+        <img src="img/pfp/RobloxUser.png" 
+             style="width: 50px; height: 50px; border-radius: 5px; margin-right: 15px; flex-shrink: 0; object-fit: cover;" 
+             alt="Roblox Avatar">
+        <div style="text-align: left;">
+            <span style="font-family: 'MiiverseFont', sans-serif; color: #999; font-size: 14px;">Roblox</span>
+            <p style="font-family: 'MiiverseFont', sans-serif; font-weight: 600; font-size: 18px; color: #555; margin: 5px 0 0 0;">amke01_WiiU</p>
+        </div>
+    </a>
+</div>
+
+<!-- Discord -->
+<div class="card card-standard" style="display: flex; flex-direction: row; align-items: center; justify-content: flex-start; padding: 15px; margin-bottom: 15px; margin-left: 170px; background: #fff; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); width: calc(100% - 190px); height: auto; cursor: default;">
+    <img src="img/pfp/Discord.jpg" style="width: 50px; height: 50px; border-radius: 5px; margin-right: 15px; flex-shrink: 0; object-fit: cover;">
+    <div style="text-align: left;">
+        <span style="font-family: 'MiiverseFont', sans-serif; color: #999; font-size: 14px;">Discord </span>
+        <p style="font-family: 'MiiverseFont', sans-serif; font-weight: 600; font-size: 18px; color: #555; margin: 5px 0 0 0;">amke01</p>
+    </div>
+</div>
+
+ <!-- Tarjeta de YouTube alineada a la derecha -->
+<div class="card card-standard" style="display: flex; flex-direction: row; align-items: center; justify-content: flex-start; padding: 15px; margin-bottom: 15px; margin-left: 170px; background: #fff; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); width: calc(100% - 190px); height: auto;">
+    
+    <a href="https://www.youtube.com/@cafe_laila" target="_blank" style="display: flex; align-items: center; text-decoration: none; color: inherit;">
+        
+        <!-- Esta URL usa tu ID para obtener siempre tu foto actual -->
+        <img src="https://unavatar.io/youtube/@cafe_laila" 
+     style="width: 50px; height: 50px; border-radius: 5px; margin-right: 15px; flex-shrink: 0;" 
+     alt="Mi Canal">
+        
+        <div style="text-align: left;">
+            <span style="font-family: 'MiiverseFont', sans-serif; color: #999; font-size: 14px;">YouTube</span>
+            <p style="font-family: 'MiiverseFont', sans-serif; font-weight: 600; font-size: 18px; color: #555; margin: 5px 0 0 0;">@cafe_laila</p>
+        </div>
+    </a>
+
+</div>
+
+<!-- Discord -->
+ <div class="card card-standard" style="display: flex; flex-direction: row; align-items: center; justify-content: flex-start; padding: 15px; margin-bottom: 15px; margin-left: 170px; background: #fff; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); width: calc(100% - 190px); height: auto; cursor: default;">
+    <img src="img/pfp/Nintendo_Switch-Logo.wine.png" style="width: 50px; height: 50px; border-radius: 5px; margin-right: 15px; flex-shrink: 0; object-fit: cover;">
+    <div style="text-align: left;">
+        <span style="font-family: 'MiiverseFont', sans-serif; color: #999; font-size: 14px;">Nintendo Switch </span>
+        <p style="font-family: 'MiiverseFont', sans-serif; font-weight: 600; font-size: 18px; color: #555; margin: 5px 0 0 0;">SW-7284-9105-6325</p>
+    </div>
+</div>
+
+<!-- Facebook automático -->
+<!-- Facebook Manual (Carga al 100% y sin errores) -->
+<div class="card card-standard" style="display: flex; flex-direction: row; align-items: center; justify-content: flex-start; padding: 15px; margin-bottom: 15px; margin-left: 170px; background: #fff; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); width: calc(100% - 190px); height: auto; cursor: default;">
+    
+    <a href="https://www.facebook.com/amkr01/" target="_blank" style="display: flex; flex-direction: row; align-items: center; text-decoration: none; color: inherit; width: 100%;">
+        <img src="img/pfp/facebook.jpg" 
+             style="width: 50px; height: 50px; border-radius: 5px; margin-right: 15px; flex-shrink: 0; object-fit: cover;" 
+             alt="Facebook Avatar">
+        <div style="text-align: left;">
+            <span style="font-family: 'MiiverseFont', sans-serif; color: #999; font-size: 14px;">Facebook</span>
+            <p style="font-family: 'MiiverseFont', sans-serif; font-weight: 600; font-size: 18px; color: #555; margin: 5px 0 0 0;">amkr01</p>
+        </div>
+    </a>
+</div>
+
+ <div class="card card-standard" style="display: flex; flex-direction: row; align-items: center; justify-content: flex-start; padding: 15px; margin-bottom: 15px; margin-left: 170px; background: #fff; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); width: calc(100% - 190px); height: auto; cursor: default;">
+    <img src="img/pfp/mkwii.png" style="width: 50px; height: 50px; border-radius: 5px; margin-right: 15px; flex-shrink: 0; object-fit: cover;">
+    <div style="text-align: left;">
+        <span style="font-family: 'MiiverseFont', sans-serif; color: #999; font-size: 14px;">Mario Kart Wii (Wiimmfi) </span>
+        <p style="font-family: 'MiiverseFont', sans-serif; font-weight: 600; font-size: 18px; color: #555; margin: 5px 0 0 0;">FC-4429-8513-7239</p>
+    </div>
+</div>
+
+ <div class="card card-standard" style="display: flex; flex-direction: row; align-items: center; justify-content: flex-start; padding: 15px; margin-bottom: 15px; margin-left: 170px; background: #fff; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); width: calc(100% - 190px); height: auto; cursor: default;">
+    <img src="img/pfp/Wii-Logo-PNG-Cutout.png" style="width: 50px; height: 50px; border-radius: 5px; margin-right: 15px; flex-shrink: 0; object-fit: cover;">
+    <div style="text-align: left;">
+        <span style="font-family: 'MiiverseFont', sans-serif; color: #999; font-size: 14px;">Wii (friendCode) </span>
+        <p style="font-family: 'MiiverseFont', sans-serif; font-weight: 600; font-size: 18px; color: #555; margin: 5px 0 0 0;">FC-7536-1862-9058-8245</p>
+    </div>
+</div>
+
+ <div class="card card-standard" style="display: flex; flex-direction: row; align-items: center; justify-content: flex-start; padding: 15px; margin-bottom: 15px; margin-left: 170px; background: #fff; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); width: calc(100% - 190px); height: auto; cursor: default;">
+    <img src="img/pfp/Epic-Games-Symbol.png" style="width: 50px; height: 50px; border-radius: 5px; margin-right: 15px; flex-shrink: 0; object-fit: cover;">
+    <div style="text-align: left;">
+        <span style="font-family: 'MiiverseFont', sans-serif; color: #999; font-size: 14px;">Epic Games </span>
+        <p style="font-family: 'MiiverseFont', sans-serif; font-weight: 600; font-size: 18px; color: #555; margin: 5px 0 0 0;">YosMaki999</p>
+    </div>
+</div>
+
+
+</div>
+
+
+
+<!-- ================= SCRIPT ÚNICO DE CONTROL DE NAVEGACIÓN ================= -->
+<script>
+    // Creamos una "memoria" que guarde por dónde ha navegado el usuario.
+    // Asumimos que siempre empezamos en el perfil (0)
+    var historialNavegacion = [{ irA: 0, idBoton: 'global-menu-community' }];
+    var enSubportal = false;
+
+    // Agregamos un tercer parámetro opcional "esRetroceso"
+    function conmutarPortal(irA, idBoton, esRetroceso = false) {
+        
+        // Si el usuario está navegando normal (no está usando el botón Back), guardamos el paso
+        if (!esRetroceso) {
+            var actual = historialNavegacion[historialNavegacion.length - 1];
+            // Evitamos guardar duplicados si el usuario le da doble clic al mismo botón
+            if (!actual || actual.irA !== irA) {
+                historialNavegacion.push({ irA: irA, idBoton: idBoton });
+            }
+        }
+
+        // 1. Limpiamos la clase 'selected' de todos los botones primero
+        document.querySelectorAll('.card').forEach(function(b) {
+            b.classList.remove('selected');
+        });
+
+        // 2. Si venimos de un clic, marcamos el botón recibido
+        if (idBoton) {
+            var boton = document.getElementById(idBoton);
+            if (boton) boton.classList.add('selected');
+        }
+
+        // 3. Ocultar todas las vistas (Se incluye 'vista-quepasara')
+        var vistas = [
+            'vista-perfil', 
+            'vista-juegos', 
+            'vista-proyectos', 
+            'vista-sobremi', 
+            'vista-networks', 
+            'vista-userpage', 
+            'vista-messages', 
+            'vista-quepasara'
+        ];
+        
+        vistas.forEach(function(id) {
+            var v = document.getElementById(id);
+            if (v) v.style.display = 'none';
+        });
+
+        // 4. Mostrar la vista solicitada (Se agrega el índice 7)
+        var mapaVistas = { 
+            0: 'vista-perfil', 
+            1: 'vista-juegos', 
+            2: 'vista-proyectos', 
+            3: 'vista-sobremi', 
+            4: 'vista-networks', 
+            5: 'vista-userpage', 
+            6: 'vista-messages', 
+            7: 'vista-quepasara' 
+        };
+        
+        var destino = document.getElementById(mapaVistas[irA] || 'vista-perfil');
+        if (destino) destino.style.display = 'block';
+
+        // 5. Lógica del botón Back/Close
+        // Ahora el modo subportal depende de si hay más de 1 página en el historial
+        enSubportal = (historialNavegacion.length > 1);
+        
+        var btnNav = document.getElementById('boton-navegacion-miiverse');
+        var navIcono = document.getElementById('nav-icono-wiiu');
+        var navTexto = document.getElementById('nav-texto-wiiu');
+
+        if (enSubportal) {
+            // Diseño MODO SUBPORTAL (Back)
+            if(btnNav) {
+                btnNav.style.setProperty('background-color', '#ffffff', 'important');
+                btnNav.style.setProperty('box-shadow', '0 10px 20px rgb(201, 201, 201)', 'important');
+            }
+            if(navIcono) {
+                navIcono.style.fontFamily = "'MiiverseIcons'";
+                navIcono.style.fontSize = "68px"; 
+                navIcono.style.color = "#999999"; 
+                navIcono.style.marginTop = "-20px";
+                navIcono.style.marginLeft = "-2px";
+                navIcono.innerText = "b"; 
+            }
+            if(navTexto) {
+                navTexto.style.color = "#6b6969";
+                navTexto.style.marginTop = "10px";
+                navTexto.innerText = "Back";
+            }
+        } else {
+            // Diseño MODO PERFIL (Close)
+            if(btnNav) {
+                btnNav.style.setProperty('background-color', '#3d3d3d', 'important');
+                btnNav.style.setProperty('box-shadow', '0 12px 25px rgba(163, 161, 161, 0.5)', 'important');
+            }
+            if(navIcono) {
+                navIcono.style.fontFamily = "inherit";
+                navIcono.style.fontSize = "24px";
+                navIcono.style.color = "#777777";
+                navIcono.style.marginTop = "0px";
+                navIcono.style.marginLeft = "0px";
+                navIcono.img = "img/closeX.png"; // Mantengo tu lógica original aquí
+                navIcono.innerText = "";
+            }
+            if(navTexto) {
+                navTexto.style.color = "#cccccc";
+                navTexto.style.marginTop = "-20px";
+                navTexto.innerText = "Close";
+            }
+        }
+    }
+
+    function manejadorNavegacionFija() {
+        if (historialNavegacion.length > 1) {
+            // 1. Borramos la vista en la que estamos parados actualmente
+            historialNavegacion.pop();
+            
+            // 2. Nos asomamos a ver cuál era la vista anterior en la memoria
+            var vistaAnterior = historialNavegacion[historialNavegacion.length - 1];
+            
+            // 3. Viajamos a esa vista. Le pasamos "true" al final para avisarle a la función que esto es un retroceso
+            conmutarPortal(vistaAnterior.irA, vistaAnterior.idBoton, true);
+        } else {
+            // Si ya no hay historial (estamos en la página 1), cierra la ventana
+            window.close();
+        }
+    }
+</script>
+
+
+</div>
+
+</body>
+</html>
